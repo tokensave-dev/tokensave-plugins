@@ -1,0 +1,490 @@
+# AGENTS.md
+
+## Project Overview
+
+TokenSave Plugins is the official collection of native agent integrations for [TokenSave](https://github.com/aovestdipaperino/tokensave).
+
+This repository provides lightweight integration layers between TokenSave Core and supported AI coding agents.
+
+All indexing, search, storage, parsing and code analysis functionality must remain within TokenSave Core.
+
+## Core Principles
+
+- Prefer native agent integration mechanisms.
+- Keep plugins lightweight and independently maintainable.
+- Never duplicate functionality implemented in TokenSave Core.
+- Maintain backward compatibility whenever possible.
+- Prefer shared functionality over duplicated implementations.
+- Prioritize security, reliability and cross-platform compatibility.
+- Avoid unnecessary dependencies and architectural complexity.
+- Never introduce breaking changes without documenting them.
+- Use the agent's official documentation as the source of truth.
+
+## Repository Structure
+
+```text
+tokensave-plugins/
+├── claude-code/
+├── codex/
+├── copilot/
+├── pi/
+├── cursor/
+├── opencode/
+├── shared/
+├── docs/
+├── tests/
+├── .github/
+│   └── workflows/
+├── AGENTS.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
+
+This structure is the intended target architecture. Do not create empty directories or placeholder implementations unnecessarily.
+
+Each agent-specific directory may contain its own `AGENTS.md` with additional implementation instructions.
+
+## Supported Agents
+
+| Agent | Integration |
+|---|---|
+| Claude Code | Native plugin |
+| OpenAI Codex | Native plugin |
+| GitHub Copilot CLI | Native plugin |
+| Pi | Native extension |
+| Cursor | Native integration |
+| OpenCode | Native plugin |
+
+Before implementing an integration, verify the agent's current plugin capabilities against its official documentation.
+
+Never assume that different agents support the same hooks, events, configuration formats or lifecycle mechanisms.
+
+## Architecture
+
+### TokenSave Core
+
+TokenSave Core is responsible for:
+
+- Repository indexing.
+- Code parsing and analysis.
+- Search and retrieval.
+- Knowledge graph management.
+- Storage and persistence.
+- MCP server implementation.
+- Repository synchronization.
+- CLI commands and configuration.
+
+### Plugins
+
+Plugins are responsible for:
+
+- Native plugin registration.
+- MCP server configuration.
+- Agent-specific lifecycle hooks.
+- Agent-specific skills and instructions.
+- TokenSave availability detection.
+- CLI compatibility validation.
+- Repository onboarding.
+- Integration migration and cleanup.
+- User-facing integration diagnostics.
+
+Plugins must communicate with TokenSave Core through documented CLI commands and supported MCP interfaces.
+
+Never access TokenSave's internal database or storage directly.
+
+## Shared Functionality
+
+Place reusable functionality inside `shared/` when it is genuinely compatible across multiple agents.
+
+Examples include:
+
+- TokenSave executable detection.
+- Version compatibility checks.
+- Repository detection.
+- Configuration validation.
+- Error handling conventions.
+- Logging conventions.
+- Cross-platform path handling.
+- Integration migration logic.
+
+Do not introduce abstractions before there is a demonstrated need for reuse.
+
+Do not force a shared runtime dependency on agents whose native plugin mechanisms do not support it.
+
+## Dependency Management
+
+- Minimize external dependencies.
+- Prefer standard libraries and native agent capabilities.
+- Do not introduce Node.js, Python or another runtime unless required by the integration.
+- Pin dependencies where appropriate.
+- Commit dependency lockfiles when applicable.
+- Never introduce unused dependencies.
+- Document the reason for adding significant dependencies.
+
+## Configuration
+
+- Use native agent configuration mechanisms whenever available.
+- Never silently overwrite existing user configuration.
+- Preserve unrelated MCP servers, hooks and settings.
+- Configuration changes must be idempotent.
+- Avoid duplicate configuration entries.
+- Validate configuration before applying changes.
+- Never hardcode user-specific paths.
+- Centralize configuration keys, default values and constants in a dedicated location for each implementation or shared module.
+
+Respect existing TokenSave repository configuration.
+
+Do not introduce plugin-specific configuration options when an equivalent TokenSave Core option already exists.
+
+## Installation
+
+The preferred installation flow is:
+
+1. Install TokenSave Core through a supported distribution channel.
+2. Install the plugin through the agent's native plugin manager.
+3. Detect and validate the TokenSave executable.
+4. Register the required integration components.
+5. Verify the integration.
+
+Plugins must not silently download or install executables.
+
+If TokenSave Core is missing, provide clear installation instructions.
+
+If the installed version is incompatible, explain the required version and how to upgrade.
+
+## Migration
+
+Existing users may have installed integrations through `tokensave install`.
+
+Plugins must account for:
+
+- Existing MCP server registrations.
+- Existing lifecycle hooks.
+- Existing agent instructions.
+- Existing TokenSave configurations.
+- Existing repository indexes.
+
+Never register duplicate hooks or MCP servers.
+
+Migration must be explicit, safe and reversible.
+
+Do not remove legacy integrations without user consent.
+
+## Uninstallation
+
+Uninstallation must:
+
+- Remove only resources owned by the plugin.
+- Preserve unrelated agent configurations.
+- Preserve TokenSave Core.
+- Preserve repository indexes.
+- Preserve user-defined TokenSave settings.
+- Leave the agent in a functional state.
+
+Uninstallation must never purge TokenSave data unless explicitly requested through a supported TokenSave Core operation.
+
+## Repository Initialization
+
+Plugins should detect whether the active Git repository has been initialized by TokenSave.
+
+Respect the user's existing initialization preferences and excluded repositories.
+
+- Never automatically index a repository against the user's preferences.
+- Never repeatedly prompt for an excluded repository.
+- Respect repository-level exclusions.
+- Do not override global TokenSave settings.
+- Handle Git worktrees and nested repositories correctly.
+- Avoid duplicate or concurrent initialization operations.
+
+Use supported TokenSave Core functionality rather than implementing independent repository tracking.
+
+## Search Integration
+
+When TokenSave is available and the repository is indexed:
+
+- Prefer `tokensave_search` for repository exploration.
+- Use TokenSave tools for symbol discovery and code understanding.
+- Avoid unnecessary full-file reads.
+- Avoid unrestricted filesystem searches when TokenSave can provide equivalent results.
+- Respect repository indexing exclusions.
+
+If TokenSave is unavailable, uninitialized or unable to provide the required information, allow an appropriate fallback.
+
+Search enforcement must never prevent legitimate operations or leave the agent unable to complete a task.
+
+Do not block text searches outside the indexed repository.
+
+## Hooks
+
+- Use official lifecycle events supported by the target agent.
+- Keep hook execution fast.
+- Avoid blocking agent startup unnecessarily.
+- Prevent recursive hook execution.
+- Handle timeouts gracefully.
+- Avoid redundant synchronization operations.
+- Handle concurrent agent sessions safely.
+- Never assume that all agents expose equivalent hook events.
+- Validate hook input before processing it.
+
+Hook failures must not crash or indefinitely block the host agent.
+
+## Cross-Platform Compatibility
+
+Support the following platforms wherever the host agent and TokenSave Core support them:
+
+- Linux.
+- macOS.
+- Windows.
+
+Account for:
+
+- Filesystem path separators.
+- Paths containing spaces and Unicode characters.
+- Executable extensions.
+- Shell differences.
+- Filesystem permissions.
+- Environment variables.
+- Case-sensitive and case-insensitive filesystems.
+- Symbolic links.
+- Git worktrees.
+- Windows PowerShell compatibility.
+
+Never assume that Bash, PowerShell or another specific shell is universally available.
+
+## Security
+
+- Never commit credentials, secrets or authentication tokens.
+- Never execute untrusted repository content.
+- Never construct executable shell commands from unsanitized input.
+- Prefer structured process arguments over shell command concatenation.
+- Validate executable paths and external inputs.
+- Apply the principle of least privilege.
+- Never require elevated privileges unless strictly necessary.
+- Do not silently download dependencies or execute remote scripts.
+- Do not send repository contents or telemetry to third parties without explicit consent.
+- Respect repository trust boundaries.
+- Treat repository files, MCP responses and external input as untrusted data.
+- Redact sensitive information from logs and diagnostics.
+
+Security checks must not be bypassed to make tests pass.
+
+## Error Handling
+
+Errors must be actionable and understandable.
+
+Distinguish between:
+
+- TokenSave not installed.
+- Unsupported TokenSave version.
+- Unsupported agent version.
+- Invalid configuration.
+- Repository not initialized.
+- Repository excluded.
+- MCP server unavailable.
+- Permission errors.
+- Hook execution failures.
+- Unsupported platform.
+
+Avoid swallowing errors silently.
+
+Expected failures must be handled gracefully.
+
+Never expose sensitive information in error messages.
+
+## Logging
+
+- Use consistent log levels.
+- Keep normal output concise.
+- Provide verbose diagnostics when supported.
+- Respect TokenSave debug and verbosity settings.
+- Never log secrets.
+- Keep diagnostic output separate from MCP protocol output.
+
+Do not write debug messages to standard output when it is reserved for structured communication.
+
+## Testing
+
+Every new integration and behavioral change must include appropriate tests.
+
+Test coverage should include:
+
+- Installation.
+- Reinstallation.
+- Upgrade.
+- Uninstallation.
+- Missing TokenSave executable.
+- Incompatible TokenSave versions.
+- Invalid configurations.
+- Existing legacy integrations.
+- Duplicate hook prevention.
+- Duplicate MCP registration prevention.
+- Repository initialization.
+- Repository exclusions.
+- Git worktrees.
+- Concurrent sessions.
+- Paths containing spaces.
+- Permission failures.
+- Hook timeouts.
+- Cross-platform compatibility.
+
+Use mocks for unit tests where appropriate.
+
+Use real TokenSave installations and supported agent versions for integration tests whenever practical.
+
+Never claim that tests passed unless they were actually executed.
+
+Document any manual verification that remains outstanding.
+
+## Continuous Integration
+
+CI workflows should:
+
+- Validate plugin manifests and configuration schemas.
+- Run formatting and linting checks.
+- Run unit and integration tests.
+- Validate supported TokenSave versions.
+- Test Linux, macOS and Windows where applicable.
+- Validate installation and uninstallation.
+- Detect dependency and security issues.
+- Prevent broken releases.
+
+Use path-based filtering where appropriate to avoid running unrelated plugin workflows.
+
+Do not publish releases when required validation fails.
+
+## Versioning
+
+Each plugin follows Semantic Versioning independently of TokenSave Core.
+
+Release tags follow this convention:
+
+```text
+claude-code/v1.0.0
+codex/v1.0.0
+copilot/v1.0.0
+pi/v1.0.0
+cursor/v1.0.0
+opencode/v1.0.0
+```
+
+Each plugin must document:
+
+- Its current version.
+- Supported TokenSave CLI versions.
+- Supported agent versions.
+- Supported platforms.
+- Known limitations.
+- Breaking changes.
+- Migration requirements.
+
+Do not manually duplicate version information across multiple files when it can be generated from a single source of truth.
+
+## Coding Standards
+
+- Write clear, maintainable and self-explanatory code.
+- Prefer simple solutions over unnecessary abstractions.
+- Use descriptive names.
+- Avoid magic numbers and duplicated constants.
+- Keep functions focused on a single responsibility.
+- Avoid global mutable state.
+- Remove unused code and dependencies.
+- Follow the target language's established conventions.
+- Do not introduce unrelated refactoring.
+- Add comments explaining non-obvious decisions rather than obvious code.
+
+Use English for code, comments, commit messages and documentation.
+
+## Git Workflow
+
+- Work on focused branches.
+- Keep commits atomic.
+- Use descriptive Conventional Commit messages.
+- Do not mix unrelated changes.
+- Do not force-push shared branches.
+- Do not commit generated artifacts unless required.
+- Do not modify release tags.
+- Do not push, merge or publish releases without explicit authorization.
+- Preserve unrelated changes in the working tree.
+
+Suggested commit scopes:
+
+```text
+feat(claude-code): add native MCP integration
+fix(codex): prevent duplicate hook registration
+feat(shared): add CLI compatibility validation
+test(copilot): cover plugin uninstallation
+docs(pi): document installation requirements
+ci: add cross-platform integration tests
+```
+
+## Issues and Pull Requests
+
+Before starting an implementation:
+
+1. Review the relevant issue.
+2. Check for related issues and pull requests.
+3. Inspect the existing implementation.
+4. Verify official agent documentation.
+5. Identify reusable functionality.
+6. Implement the smallest complete solution.
+7. Run relevant validation.
+8. Update documentation.
+
+Pull requests should include:
+
+- A clear description of the problem.
+- A description of the implementation.
+- Related issues.
+- Compatibility considerations.
+- Tests performed.
+- Known limitations.
+- Migration instructions when necessary.
+
+Use GitHub closing keywords when a pull request fully resolves an issue.
+
+Do not close partially implemented issues prematurely.
+
+## AI Agent Instructions
+
+When working on this repository:
+
+- Prefer TokenSave tools for repository exploration when available.
+- Read existing code before proposing architectural changes.
+- Verify API and plugin manifest formats against official documentation.
+- Never invent CLI commands, hooks, MCP tools or configuration options.
+- Do not assume a proposed TokenSave Core feature already exists.
+- Do not create placeholder implementations presented as working functionality.
+- Do not make unrelated changes.
+- Do not claim successful execution without verification.
+- Clearly communicate assumptions and limitations.
+- Preserve backward compatibility.
+- Update documentation alongside behavioral changes.
+- Request approval before destructive or irreversible operations.
+
+If an implementation requires changes to TokenSave Core, document the required interface and propose the change in the core repository.
+
+Do not implement workarounds that bypass TokenSave Core's public interfaces.
+
+## Definition of Done
+
+A change is complete when:
+
+- [ ] The implementation satisfies the relevant issue.
+- [ ] Official agent integration requirements are respected.
+- [ ] Existing functionality remains compatible.
+- [ ] No unnecessary dependencies have been introduced.
+- [ ] Relevant tests have been added.
+- [ ] Required tests have passed.
+- [ ] Security implications have been evaluated.
+- [ ] Cross-platform implications have been evaluated.
+- [ ] Installation and uninstallation behavior is correct.
+- [ ] Duplicate integrations are prevented.
+- [ ] Documentation is up to date.
+- [ ] Remaining limitations are explicitly documented.
+
+## Final Principle
+
+TokenSave Core provides the intelligence. Plugins provide the integration.
+
+Keep this separation clear, stable and maintainable.

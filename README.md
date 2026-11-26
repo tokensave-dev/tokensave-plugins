@@ -1,2 +1,191 @@
-# tokensave-plugins
-Official TokenSave agent plugins and marketplace
+# TokenSave Plugins
+
+Official native plugins and integrations for [TokenSave](https://github.com/aovestdipaperino/tokensave), designed to bring token-efficient code intelligence to AI coding agents.
+
+## Overview
+
+TokenSave Plugins provides a unified collection of native integrations for AI coding agents, allowing users to install, configure, update and remove TokenSave integrations through their agent's native plugin management system.
+
+The goal is to make TokenSave integration seamless, reliable and transparent without requiring direct modifications to agent configuration files.
+
+## Supported Agents
+
+| Agent | Integration | Status |
+|---|---|---|
+| Claude Code | Native plugin | Planned |
+| OpenAI Codex | Native plugin | Planned |
+| GitHub Copilot CLI | Native plugin | Planned |
+| Pi | Native extension | Planned |
+| Cursor | Native integration | Planned |
+| OpenCode | Native plugin | Planned |
+
+## Features
+
+- Native plugin installation and management.
+- Automatic MCP server configuration.
+- Agent-specific lifecycle hooks.
+- Token-efficient repository search.
+- Repository initialization and synchronization.
+- Automatic detection of unindexed repositories.
+- TokenSave CLI version and compatibility checks.
+- Shared integration logic across supported agents.
+- Cross-platform support for Linux, macOS and Windows.
+- Clean installation and uninstallation.
+
+## Architecture
+
+TokenSave plugins are lightweight integration layers built on top of TokenSave Core.
+
+```mermaid
+flowchart TD
+    A[Claude Code] --> P[Claude Code Plugin]
+    B[Codex] --> Q[Codex Plugin]
+    C[GitHub Copilot] --> R[Copilot Plugin]
+    D[Pi] --> S[Pi Extension]
+    E[Cursor] --> T[Cursor Integration]
+    F[OpenCode] --> U[OpenCode Plugin]
+
+    P --> G[Shared Integration Layer]
+    Q --> G
+    R --> G
+    S --> G
+    T --> G
+    U --> G
+
+    G --> H[TokenSave Core]
+    H --> I[Repository Index]
+```
+
+All indexing, search, storage and code analysis functionality remains within TokenSave Core. Plugins are responsible only for agent-specific integration.
+
+## Repository Structure
+
+```text
+tokensave-plugins/
+├── claude-code/
+├── codex/
+├── copilot/
+├── pi/
+├── cursor/
+├── opencode/
+├── shared/
+├── docs/
+├── tests/
+├── .github/
+│   └── workflows/
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
+```
+
+## Installation
+
+### Prerequisites
+
+- A compatible version of TokenSave CLI.
+- A supported AI coding agent.
+- Git.
+
+Install TokenSave by following the instructions in the [TokenSave repository](https://github.com/aovestdipaperino/tokensave).
+
+Verify your installation:
+
+```bash
+tokensave --version
+```
+
+### Agent Plugins
+
+Agent-specific installation instructions will be provided as each plugin becomes available.
+
+Existing users can continue using the traditional TokenSave integration mechanism through `tokensave install`.
+
+## Design Principles
+
+- **Native-first:** Prefer the agent's official plugin and extension mechanisms.
+- **Lightweight:** Avoid duplicating functionality already implemented in TokenSave Core.
+- **Transparent:** Never silently modify user configuration or install additional dependencies.
+- **Cross-platform:** Support all platforms supported by TokenSave Core wherever possible.
+- **Backward-compatible:** Preserve compatibility with existing TokenSave installations.
+- **Modular:** Allow plugins to evolve and be released independently.
+- **Secure by design:** Minimize permissions and require explicit consent for potentially intrusive operations.
+- **Idempotent:** Prevent duplicate hooks, MCP registrations and configuration entries.
+
+## Versioning
+
+Each plugin follows [Semantic Versioning](https://semver.org/) independently of TokenSave Core.
+
+Release tags follow this convention:
+
+```text
+claude-code/v1.0.0
+codex/v1.0.0
+copilot/v1.0.0
+pi/v1.0.0
+```
+
+Each plugin release will document its supported TokenSave CLI versions and agent compatibility requirements.
+
+## Testing
+
+Plugins should be tested independently and against supported versions of TokenSave Core.
+
+Testing should cover:
+
+- Installation, upgrades and uninstallation.
+- MCP server registration.
+- Agent lifecycle hooks.
+- Repository initialization and synchronization.
+- CLI compatibility.
+- Migration from traditional TokenSave integrations.
+- Duplicate integration prevention.
+- Cross-platform behavior.
+
+## Roadmap
+
+- [ ] Define shared plugin integration contracts.
+- [ ] Implement the Claude Code plugin.
+- [ ] Implement the Codex plugin.
+- [ ] Implement the GitHub Copilot CLI plugin.
+- [ ] Implement the Pi extension.
+- [ ] Implement the Cursor integration.
+- [ ] Implement the OpenCode plugin.
+- [ ] Add automated cross-platform integration tests.
+- [ ] Establish independent plugin release pipelines.
+- [ ] Publish plugins to official agent marketplaces.
+- [ ] Document migration from traditional installations.
+
+## Contributing
+
+Contributions are welcome!
+
+Whether you want to implement a new plugin, improve an existing integration, report a bug or contribute documentation, your help is appreciated.
+
+Before submitting a pull request:
+
+1. Check existing issues and pull requests.
+2. Open an issue to discuss significant architectural changes.
+3. Follow the agent's official plugin development guidelines.
+4. Keep integration-specific logic separate from shared functionality.
+5. Include appropriate tests and documentation.
+6. Ensure compatibility with supported TokenSave versions.
+
+New agent integrations are particularly welcome.
+
+## Related Projects
+
+| Project | Description |
+|---|---|
+| [TokenSave](https://github.com/aovestdipaperino/tokensave) | Core Rust CLI, indexing engine and MCP server |
+| [TokenSave Plugins](https://github.com/tokensave-dev/tokensave-plugins) | Official agent integrations |
+| [TokenSave NPM](https://github.com/tokensave-dev/tokensave-npm) | Planned cross-platform npm distribution |
+
+## License
+
+The license will be aligned with TokenSave Core.
+
+---
+
+Part of the [TokenSave organization](https://github.com/tokensave-dev).
+
+**Less tokens. More context. Better code.**
