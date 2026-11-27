@@ -178,7 +178,6 @@ New agent integrations are particularly welcome.
 |---|---|
 | [TokenSave](https://github.com/aovestdipaperino/tokensave) | Core Rust CLI, indexing engine and MCP server |
 | [TokenSave Plugins](https://github.com/tokensave-dev/tokensave-plugins) | Official agent integrations |
-| [TokenSave NPM](https://github.com/tokensave-dev/tokensave-npm) | Planned cross-platform npm distribution |
 
 ## License
 
