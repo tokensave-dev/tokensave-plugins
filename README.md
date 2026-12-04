@@ -1,6 +1,6 @@
 # TokenSave Plugins
 
-Official native plugins and integrations for [TokenSave](https://github.com/aovestdipaperino/tokensave), designed to bring token-efficient code intelligence to AI coding agents.
+Official native plugins and integrations for [TokenSave](https://github.com/tokensave-dev/tokensave-cli), designed to bring token-efficient code intelligence to AI coding agents.
 
 ## Overview
 
@@ -86,7 +86,7 @@ tokensave-plugins/
 - A supported AI coding agent.
 - Git.
 
-Install TokenSave by following the instructions in the [TokenSave repository](https://github.com/aovestdipaperino/tokensave).
+Install TokenSave by following the instructions in the [TokenSave repository](https://github.com/tokensave-dev/tokensave-cli).
 
 Verify your installation:
 
@@ -176,7 +176,7 @@ New agent integrations are particularly welcome.
 
 | Project | Description |
 |---|---|
-| [TokenSave](https://github.com/aovestdipaperino/tokensave) | Core Rust CLI, indexing engine and MCP server |
+| [TokenSave](https://github.com/tokensave-dev/tokensave-cli) | Core Rust CLI, indexing engine and MCP server |
 | [TokenSave Plugins](https://github.com/tokensave-dev/tokensave-plugins) | Official agent integrations |
 
 ## License
