@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-TokenSave Plugins is the official collection of native agent integrations for [TokenSave](https://github.com/aovestdipaperino/tokensave).
+TokenSave Plugins is the official collection of native agent integrations for [TokenSave](https://github.com/tokensave-dev/tokensave-cli).
 
 This repository provides lightweight integration layers between TokenSave Core and supported AI coding agents.
 
