@@ -1,0 +1,82 @@
+name: claude-code
+
+on:
+  pull_request:
+    paths:
+      - "claude-code/**"
+      - ".claude-plugin/**"
+      - "tests/claude-code/**"
+      - ".github/workflows/claude-code.yml"
+  push:
+    branches: [main]
+    paths:
+      - "claude-code/**"
+      - ".claude-plugin/**"
+      - "tests/claude-code/**"
+      - ".github/workflows/claude-code.yml"
+
+permissions:
+  contents: read
+
+env:
+  # Versions the plugin is verified against. Bump deliberately.
+  TOKENSAVE_VERSION: "7.19.1"
+  CLAUDE_CODE_VERSION: "2.1.337"
+
+jobs:
+  static:
+    name: static (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Run static plugin tests
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" -m unittest discover -s tests/claude-code -p 'test_*.py' -v
+
+  validate:
+    name: claude plugin validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install Claude Code ${{ env.CLAUDE_CODE_VERSION }}
+        run: npm install --global --ignore-scripts "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Validate plugin and marketplace (strict)
+        run: |
+          claude plugin validate --strict ./claude-code
+          claude plugin validate --strict .
+
+  smoke:
+    name: hook smoke (${{ matrix.asset }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: x86_64-linux
+          - os: macos-latest
+            asset: aarch64-macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install tokensave ${{ env.TOKENSAVE_VERSION }} (checksum verified)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/tokensave"
+          mkdir -p "$dir"
+          archive="tokensave-v${TOKENSAVE_VERSION}-${{ matrix.asset }}.tar.gz"
+          gh release download "v${TOKENSAVE_VERSION}" --repo tokensave-dev/tokensave-cli \
+            --pattern "$archive" --pattern SHA256SUMS --dir "$dir"
+          (cd "$dir" && grep " ${archive}\$" SHA256SUMS | shasum -a 256 -c -)
+          tar -xzf "$dir/$archive" -C "$dir"
+          echo "$dir" >> "$GITHUB_PATH"
+      - name: Run plugin tests against the real tokensave CLI
+        run: |
+          tokensave --version
+          python3 -m unittest discover -s tests/claude-code -p 'test_*.py' -v
