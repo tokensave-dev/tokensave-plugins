@@ -73,7 +73,7 @@ The plugin does not detect or remove an existing `tokensave install` setup by it
 - **No pre-approved tool permissions.** The plugin adds no permission rules, so Claude Code asks before each TokenSave tool is first used.
 - **`claude_hooks = false`** in the TokenSave config is applied only by `tokensave install`, so it does not disable the plugin's hooks. Disable the plugin instead.
 - **Windows** is untested. TokenSave 7.19.1 publishes no Windows release asset, so CI runs only the static tests there.
-- **Real Claude Code sessions** have not been tested yet. Verified on Linux so far: `claude plugin validate --strict`; install, repeat install and uninstall from a local marketplace in an isolated Claude Code config; an MCP handshake with `tokensave serve`; and the hook commands run against the real CLI. Installing from the GitHub marketplace is untested.
+- **Real Claude Code sessions** have not been tested yet. Verified on Linux so far: `claude plugin validate --strict`; install, repeat install and uninstall from a local marketplace in an isolated Claude Code config; an MCP handshake with `tokensave serve`; and the hook commands run against the real CLI. CI also runs the hook and MCP tests on macOS (Apple Silicon). Installing from the GitHub marketplace is untested.
 
 ## Development
 
