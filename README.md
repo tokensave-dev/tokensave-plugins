@@ -58,7 +58,16 @@ flowchart TD
 
 All indexing, search, storage and code analysis functionality remains within TokenSave Core. Plugins are responsible only for agent-specific integration.
 
+TokenSave is split across separate repositories:
+
+- [`tokensave-core`](https://github.com/tokensave-dev/tokensave-core): the shared Rust engine (indexing, knowledge graph, search).
+- [`tokensave-cli`](https://github.com/tokensave-dev/tokensave-cli): the `tokensave` command-line interface and MCP server.
+
+Plugins talk to TokenSave only through the documented `tokensave` CLI commands and its MCP server. They never link against `tokensave-core` or read the index directly.
+
 ## Repository Structure
+
+This is the target layout. Directories and files are added as each part is implemented, so some of them do not exist yet.
 
 ```text
 tokensave-plugins/
@@ -98,7 +107,7 @@ tokensave --version
 
 Agent-specific installation instructions will be provided as each plugin becomes available.
 
-Existing users can continue using the traditional TokenSave integration mechanism through `tokensave install`.
+Until native plugins are released, agent integrations are installed by the TokenSave CLI itself through `tokensave install`. Existing users can keep using it.
 
 ## Design Principles
 
@@ -122,6 +131,8 @@ claude-code/v1.0.0
 codex/v1.0.0
 copilot/v1.0.0
 pi/v1.0.0
+cursor/v1.0.0
+opencode/v1.0.0
 ```
 
 Each plugin release will document its supported TokenSave CLI versions and agent compatibility requirements.
@@ -176,7 +187,8 @@ New agent integrations are particularly welcome.
 
 | Project | Description |
 |---|---|
-| [TokenSave](https://github.com/tokensave-dev/tokensave-cli) | Core Rust CLI, indexing engine and MCP server |
+| [TokenSave CLI](https://github.com/tokensave-dev/tokensave-cli) | `tokensave` command-line interface and MCP server |
+| [TokenSave Core](https://github.com/tokensave-dev/tokensave-core) | Shared Rust engine for indexing, knowledge graphs and search |
 | [TokenSave Plugins](https://github.com/tokensave-dev/tokensave-plugins) | Official agent integrations |
 
 ## License
