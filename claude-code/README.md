@@ -70,8 +70,8 @@ The plugin does not detect or remove an existing `tokensave install` setup by it
 - **Hidden CLI commands.** The hook subcommands are hidden in `tokensave --help` and are not yet a documented, stable interface. A change in the CLI could break the hooks. Tracked in [tokensave-cli#1340](https://github.com/tokensave-dev/tokensave-cli/issues/1340).
 - **No always-on rules.** Claude Code plugins cannot add files to `~/.claude/rules/`. The guidance from the rules file (such as preferring TokenSave over Explore agents) is not loaded. The rules text also names tools as `mcp__tokensave__*`, which does not match the plugin's tool names.
 - **No automatic migration.** See [Migrating from `tokensave install`](#migrating-from-tokensave-install).
-- **No pre-approved tool permissions.** Plugins cannot add permission rules.
-- **`claude_hooks = false`** in the TokenSave config does not disable the plugin's hooks. Disable the plugin instead.
+- **No pre-approved tool permissions.** The plugin adds no permission rules, so Claude Code asks before each TokenSave tool is first used.
+- **`claude_hooks = false`** in the TokenSave config is applied only by `tokensave install`, so it does not disable the plugin's hooks. Disable the plugin instead.
 - **Windows** is untested. TokenSave 7.19.1 publishes no Windows release asset, so CI runs only the static tests there.
 - **Real Claude Code sessions** have not been tested yet. Verified on Linux so far: `claude plugin validate --strict`; install, repeat install and uninstall from a local marketplace in an isolated Claude Code config; an MCP handshake with `tokensave serve`; and the hook commands run against the real CLI. Installing from the GitHub marketplace is untested.
 
