@@ -1,0 +1,13 @@
+{
+  "name": "tokensave",
+  "version": "0.1.0",
+  "description": "Code-graph search for Claude Code: registers the TokenSave MCP server and its search-guidance hooks. Requires the tokensave CLI on PATH.",
+  "author": {
+    "name": "TokenSave",
+    "url": "https://github.com/tokensave-dev"
+  },
+  "homepage": "https://github.com/tokensave-dev/tokensave-plugins/tree/main/claude-code",
+  "repository": "https://github.com/tokensave-dev/tokensave-plugins",
+  "license": "MIT",
+  "keywords": ["tokensave", "mcp", "code-search", "code-graph"]
+}

@@ -1,0 +1,27 @@
+{
+  "description": "TokenSave search guidance, per-prompt bookkeeping and session summary. Each hook calls the tokensave CLI; no logic lives in the plugin.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Grep|Bash|Glob",
+        "hooks": [
+          { "type": "command", "command": "tokensave", "args": ["hook-pre-tool-use"], "timeout": 30 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "tokensave", "args": ["hook-prompt-submit"], "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "tokensave", "args": ["hook-stop"], "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "tokensave",
+  "description": "Official TokenSave integrations for Claude Code.",
+  "owner": {
+    "name": "TokenSave",
+    "url": "https://github.com/tokensave-dev"
+  },
+  "plugins": [
+    {
+      "name": "tokensave",
+      "source": "./claude-code",
+      "description": "Code-graph search for Claude Code through the TokenSave MCP server and hooks."
+    }
+  ]
+}
