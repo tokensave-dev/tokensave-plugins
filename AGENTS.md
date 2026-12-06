@@ -380,6 +380,20 @@ Each plugin must document:
 
 Do not manually duplicate version information across multiple files when it can be generated from a single source of truth.
 
+### Changelog and releases
+
+- Record every user-visible change in [`CHANGELOG.md`](CHANGELOG.md) under
+  `## [Unreleased]`, in the same pull request as the change.
+- When releasing a plugin, move its entries into a new section titled with the
+  plugin and version (for example `## [claude-code 0.1.0] - 2026-12-20`) before
+  tagging.
+- In the same release, update the latest plugins changelog on
+  [tokensave.dev/changelog](https://tokensave.dev/changelog/): open a pull
+  request in [tokensave-dev/tokensave-dev.github.io](https://github.com/tokensave-dev/tokensave-dev.github.io)
+  that replaces `src/content/changelog/plugins.md` with the new section and sets
+  its `version`, `date` and `releaseUrl` front matter. Follow the "Changelog"
+  section of that repository's `AGENTS.md`.
+
 ## Coding Standards
 
 - Write clear, maintainable and self-explanatory code.
