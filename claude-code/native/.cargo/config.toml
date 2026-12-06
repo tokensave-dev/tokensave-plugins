@@ -1,0 +1,13 @@
+[build]
+# Build outside claude-code/: installing the plugin from a local checkout
+# copies the whole plugin directory, and a target/ inside it is gigabytes.
+target-dir = "../../target"
+
+[env]
+# Every process cargo starts (tests, the binaries they spawn, build scripts)
+# gets a disposable home, so `cargo test` never writes the developer's real
+# `~/.tokensave/` (the global registry and memory samples) or `~/.claude/`.
+# `force = true` overrides the inherited value. tests/cli.rs fails if this
+# sandbox is not in effect.
+HOME = { value = "../../target/test-home", relative = true, force = true }
+USERPROFILE = { value = "../../target/test-home", relative = true, force = true }

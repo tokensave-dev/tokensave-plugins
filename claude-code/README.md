@@ -65,6 +65,38 @@ The plugin does not detect or remove an existing `tokensave install` setup by it
 | Tool permissions | Added to `permissions.allow` | Not set. Claude Code asks the first time each tool is used |
 | Updates | `tokensave reinstall` | Claude Code plugin updates |
 
+## Native binary (preview, not used by the plugin yet)
+
+[`native/`](native/) holds `tokensave-claude-code`, a binary that links [tokensave-mcp](https://crates.io/crates/tokensave-mcp) so the plugin can serve TokenSave without the `tokensave` CLI. The plugin's `.mcp.json` and `hooks/hooks.json` still call the CLI. They switch to this binary only once there is a way to distribute it, because the plugin never downloads executables. Nothing is published yet.
+
+| Command | Does |
+|---|---|
+| `tokensave-claude-code serve` | Runs the MCP server over stdio |
+| `tokensave-claude-code hook-pre-tool-use` | Same decision as `tokensave hook-pre-tool-use` |
+| `tokensave-claude-code hook-prompt-submit` | Same as `tokensave hook-prompt-submit` |
+
+It installs no host services, so it makes no network access: no telemetry, release checks or online vulnerability lookups.
+
+### Known limitations of the native binary
+
+`serve` is minimal. It opens the index of the project that owns the working directory. If there is none, it serves with no default project, and every tool call must pass `graph_root`. It never initializes or indexes a repository. Compared with `tokensave serve`, it lacks:
+
+- **Project fallbacks.** No linked-worktree counterpart, no projects registered in the global registry, and no MCP `initialize` roots. A session started outside an indexed project gets no default project, where `tokensave serve` would often find one. With no default project, the server also gets no list of registered projects to suggest.
+- **`auto_init`.** It does not initialize an uninitialized repository, even when the TokenSave config allows it.
+- **Server controls.** It ignores `TOKENSAVE_DISABLE_SERVER` / `DISABLE_TOKENSAVE`, `disabled_tool_areas`, the opt-in filesystem watcher, `--path`, `--timings` and the idle timeout.
+- **Process bookkeeping.** No orphaned-parent watcher, no entry in the server registry (`tokensave servers`), no memory samples and no profiler.
+- **`Stop` hook.** The session summary needs session receipts and token accounting, which stay in the CLI. The binary has no `hook-stop`.
+
+These gaps close when tokensave-mcp ships the serve startup from the CLI ([tokensave-mcp#8](https://github.com/tokensave-dev/tokensave-mcp/issues/8)). Then `native/src/serve.rs` is replaced by a call to `tokensave_mcp::serve::run`.
+
+Build and test it from `native/`. Build output goes to the repository's `target/`, outside the plugin directory, and tests run in a sandbox home under it:
+
+```bash
+cd claude-code/native
+cargo build --locked --release   # target/release/tokensave-claude-code
+cargo test --locked
+```
+
 ## Known limitations
 
 - **Hidden CLI commands.** The hook subcommands are hidden in `tokensave --help` and are not yet a documented, stable interface. A change in the CLI could break the hooks. Tracked in [tokensave-cli#1340](https://github.com/tokensave-dev/tokensave-cli/issues/1340).
