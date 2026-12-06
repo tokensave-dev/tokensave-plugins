@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this repository are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Each plugin follows [Semantic Versioning](https://semver.org/) independently and
+is released with a `<plugin>/vX.Y.Z` tag (see [AGENTS.md](AGENTS.md#versioning)).
+A released plugin gets its own section, titled with the plugin and its version,
+for example `## [claude-code 0.1.0] - 2026-12-20`.
+
+## [Unreleased]
+
+No plugin has been released yet. The changes below are on `main`.
+
+### Added
+
+- **Claude Code plugin (preview, `claude-code` 0.1.0).** A native Claude Code
+  plugin that starts the TokenSave MCP server (`tokensave serve`) and registers
+  the same search-guidance hooks as `tokensave install --agent claude`. Claude
+  Code installs, enables, disables and removes it itself:
+  `/plugin marketplace add tokensave-dev/tokensave-plugins`, then
+  `/plugin install tokensave@tokensave`. Requires the `tokensave` CLI on `PATH`;
+  tested with TokenSave 7.18.1 and 7.19.1 and Claude Code 2.1.337. Remove an
+  existing `tokensave install` setup first (`tokensave uninstall --agent
+  claude`). See the [plugin README](claude-code/README.md) for limitations.
+  ([#9](https://github.com/tokensave-dev/tokensave-plugins/pull/9))
+- **Native binary for the Claude Code plugin (preview, not distributed yet).**
+  `claude-code/native` builds `tokensave-claude-code`, which links
+  `tokensave-mcp` directly to serve MCP and run the hooks without calling the
+  `tokensave` CLI. The plugin still calls the CLI until the binary has a
+  distribution channel.
+  ([#11](https://github.com/tokensave-dev/tokensave-plugins/pull/11))
+
+### Changed
+
+- The README describes the split between `tokensave-core` (engine) and
+  `tokensave-cli` (command and MCP server), and lists release tags for every
+  planned plugin.
+  ([#7](https://github.com/tokensave-dev/tokensave-plugins/pull/7))
+- Links point to the canonical CLI repository, `tokensave-dev/tokensave-cli`.
+  ([#6](https://github.com/tokensave-dev/tokensave-plugins/pull/6))
