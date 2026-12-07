@@ -54,11 +54,7 @@ flowchart TD
         Manifest["Manifest & packaging (native install / update / uninstall)"]
         McpReg["MCP server registration (code-graph tools over stdio)"]
         Hooks["Lifecycle hooks & guidance (search routing, prompts, skills)"]
-    end
-
-    subgraph Runtime["TokenSave Runtime (either backend)"]
-        CLI["tokensave-cli (CLI on PATH: serve, hooks, init/sync)"]
-        Native["Native plugin binary (preview: links tokensave-mcp directly)"]
+        Bin["Native plugin binary (thin entrypoint)"]
     end
 
     subgraph Shared["Shared Rust Crates"]
@@ -72,14 +68,10 @@ flowchart TD
     Agent -->|"tool calls"| McpReg
     Agent -->|"lifecycle events"| Hooks
 
-    McpReg -->|"CLI-backed (current)"| CLI
-    Hooks -->|"CLI-backed (current)"| CLI
-    McpReg -.->|"native binary (preview)"| Native
-    Hooks -.->|"native binary (preview)"| Native
+    McpReg --> Bin
+    Hooks --> Bin
 
-    CLI --> MCP
-    CLI --> Core
-    Native --> MCP
+    Bin --> MCP
     MCP --> Core
     Core --> Idx
 ```
@@ -89,22 +81,19 @@ flowchart TD
 Each plugin maps TokenSave onto the capabilities the target agent actually exposes:
 
 - **Native packaging:** Declares the agent's plugin manifest and marketplace metadata so users can install, update and remove the integration through the agent itself without hand-editing settings files.
-- **MCP server registration:** Tells the agent how to launch the TokenSave MCP server over stdio so code-graph tools (`tokensave_context`, `tokensave_search`, `tokensave_callers`, and others) are available in sessions.
+- **MCP server registration:** Tells the agent how to launch the plugin's MCP server over stdio so code-graph tools (`tokensave_context`, `tokensave_search`, `tokensave_callers`, and others) are available in sessions.
 - **Lifecycle hooks and guidance:** Wires supported agent events (such as pre-tool search routing, per-prompt bookkeeping or session hooks) and agent-native instructions/skills so the agent prefers TokenSave on indexed repositories and falls back cleanly outside them.
-- **Runtime delegation:** Connects those entry points to a TokenSave backend instead of implementing logic inside the plugin:
-  1. **CLI-backed declarative plugins (current):** Delegate directly to `tokensave serve` and `tokensave hook-*` on `PATH` with no plugin runtime code (used today by [`claude-code/`](claude-code/)).
-  2. **Native plugin binaries (preview):** Ship a thin Rust binary linked directly against [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp) (with `tokensave-core`'s `full` language tier enabled so startup can re-extract changed files) to serve MCP and run hooks without requiring the `tokensave` CLI at runtime and without host network/telemetry services. [`claude-code/native/`](claude-code/native/) (`tokensave-claude-code`) implements this preview path; the Claude Code plugin will switch over once binary distribution and shared `serve` startup ([tokensave-mcp#8](https://github.com/tokensave-dev/tokensave-mcp/issues/8)) are ready.
+- **Thin native entrypoint:** Connects MCP and hook entry points to a lightweight Rust binary (such as [`claude-code/native/`](claude-code/native/)) that links [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp) directly (with [`tokensave-core`](https://github.com/tokensave-dev/tokensave-core)'s `full` language tier enabled so startup can re-extract changed files) to serve MCP and execute hooks, with no host network or telemetry services.
 
 ### Repository boundaries
 
-TokenSave is split into modular repositories so indexing, MCP serving and agent-specific packaging evolve independently:
+The plugin architecture is split across modular repositories so the engine, MCP layer and agent-specific packaging evolve independently:
 
 - [`tokensave-core`](https://github.com/tokensave-dev/tokensave-core): the shared Rust engine for indexing, code graph queries and context assembly.
-- [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp): the shared Rust MCP server and agent hooks crate, built on `tokensave-core` and reused by both `tokensave-cli` and native plugin binaries.
-- [`tokensave-cli`](https://github.com/tokensave-dev/tokensave-cli): the `tokensave` command-line interface (repository initialization, indexing, management, `tokensave serve`, hooks and legacy `tokensave install`), built on `tokensave-mcp` and `tokensave-core`.
-- [`tokensave-plugins`](https://github.com/tokensave-dev/tokensave-plugins) (this repository): native agent plugins and marketplace metadata.
+- [`tokensave-mcp`](https://github.com/tokensave-dev/tokensave-mcp): the shared Rust MCP server and agent hooks crate, built on `tokensave-core` and linked by plugin binaries.
+- [`tokensave-plugins`](https://github.com/tokensave-dev/tokensave-plugins) (this repository): native agent plugins, thin plugin binaries and marketplace metadata.
 
-All indexing, parsing, search, storage, MCP protocol handling and hook decision logic remains in `tokensave-core` and `tokensave-mcp`. Plugins never reimplement engine logic or read the repository index directly. `shared/` is reserved for cross-agent utilities once multiple plugins share concrete needs; declarative plugins are not forced through a shared runtime layer.
+All indexing, parsing, search, storage, MCP protocol handling and hook decision logic remains in `tokensave-core` and `tokensave-mcp`. Plugins never reimplement engine logic or read the repository index directly. `shared/` is reserved for cross-agent utilities once multiple plugins share concrete needs; declarative plugin assets are not forced through a shared runtime layer.
 
 ## Repository Structure
 
