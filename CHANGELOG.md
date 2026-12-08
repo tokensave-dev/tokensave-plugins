@@ -38,6 +38,16 @@ No plugin has been released yet. The changes below are on `main`.
   missing receipt among the differences from the CLI setup.
   ([#12](https://github.com/tokensave-dev/tokensave-plugins/issues/12))
 
+- **npm distribution for the native binaries.** `shared/npm-binary` packs a
+  plugin's native binary as one npm package per platform, plus a main package
+  whose launcher starts the right binary. A plugin that depends on the main
+  package gets the binary through its agent's plugin installation, so the user
+  installs nothing by hand. The `claude-code release` workflow builds
+  `tokensave-claude-code` for Linux (x64, arm64), macOS (x64, arm64) and
+  Windows (x64) and publishes `@tokensave/claude-code-native`. Nothing has been
+  published yet, and the plugin still calls the `tokensave` CLI.
+  ([#20](https://github.com/tokensave-dev/tokensave-plugins/issues/20))
+
 ### Changed
 
 - The README describes the split between `tokensave-core` (engine) and
