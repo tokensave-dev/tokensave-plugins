@@ -1,0 +1,142 @@
+name: claude-code release
+
+# Builds tokensave-claude-code for every platform in
+# shared/npm-binary/platforms.js and packs the npm packages that the Claude
+# Code plugin installs as its dependencies (see shared/npm-binary/README.md).
+#
+# - A manual run builds and packs only, and uploads the packages as an
+#   artifact for inspection. Set `publish` to also publish them.
+# - Pushing a `claude-code/vX.Y.Z` tag builds, packs and publishes. The tag
+#   version must equal the version in claude-code/native/Cargo.toml.
+#
+# Publishing runs in the `npm` environment, so it can require a reviewer's
+# approval, and uses npm provenance. It needs an `NPM_TOKEN` secret with
+# publish rights to the package scope, or npm trusted publishing configured
+# for this workflow.
+
+on:
+  push:
+    tags: ["claude-code/v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages to npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NPM_CONFIG: claude-code/native/npm.json
+  CARGO_TOML: claude-code/native/Cargo.toml
+  BINARY: tokensave-claude-code
+  TAG_PREFIX: claude-code/v
+
+jobs:
+  matrix:
+    name: platforms
+    runs-on: ubuntu-latest
+    outputs:
+      platforms: ${{ steps.platforms.outputs.platforms }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: platforms
+        run: |
+          echo "platforms=$(node -e 'process.stdout.write(JSON.stringify(require("./shared/npm-binary/platforms").PLATFORMS))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build (${{ matrix.platform.key }})
+    needs: matrix
+    strategy:
+      fail-fast: true
+      matrix:
+        platform: ${{ fromJSON(needs.matrix.outputs.platforms) }}
+    runs-on: ${{ matrix.platform.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      # Installs the toolchain pinned by claude-code/native/rust-toolchain.toml
+      # and the target it cross-compiles to, if any.
+      - name: Install Rust target
+        working-directory: claude-code/native
+        run: rustup target add "${{ matrix.platform.rustTarget }}"
+      - name: Build
+        working-directory: claude-code/native
+        run: cargo build --locked --release --target "${{ matrix.platform.rustTarget }}"
+      - name: Stage binary
+        run: |
+          suffix=""
+          [ "${{ matrix.platform.os }}" = "win32" ] && suffix=".exe"
+          mkdir -p "staged/${{ matrix.platform.key }}"
+          cp "target/${{ matrix.platform.rustTarget }}/release/${BINARY}${suffix}" "staged/${{ matrix.platform.key }}/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: binary-${{ matrix.platform.key }}
+          path: staged/
+          if-no-files-found: error
+
+  package:
+    name: pack npm packages
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: binary-*
+          path: binaries
+          merge-multiple: true
+      - name: Pack
+        run: |
+          expect=()
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            expect=(--expect-version "${GITHUB_REF_NAME#"$TAG_PREFIX"}")
+          fi
+          node shared/npm-binary/pack.js --config "$NPM_CONFIG" --cargo-toml "$CARGO_TOML" \
+            --binaries binaries --out packages "${expect[@]}"
+          mkdir tarballs
+          # Platform packages first, the main package last. publish-order.txt
+          # keeps that order, so the main package never names a dependency
+          # that is not published yet.
+          for dir in packages/*/; do
+            [ "$dir" = "packages/main/" ] || npm pack "./$dir" --pack-destination tarballs >> tarballs/publish-order.txt
+          done
+          npm pack ./packages/main --pack-destination tarballs >> tarballs/publish-order.txt
+          cat tarballs/publish-order.txt
+      # Tarballs, not package directories: artifacts drop the executable bit,
+      # and a tarball keeps it.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-packages
+          path: tarballs/
+          if-no-files-found: error
+
+  publish:
+    name: publish to npm
+    needs: package
+    if: github.ref_type == 'tag' || inputs.publish
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-packages
+          path: tarballs
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        working-directory: tarballs
+        run: |
+          while IFS= read -r tarball; do
+            npm publish "./$tarball" --provenance --access public
+          done < publish-order.txt
