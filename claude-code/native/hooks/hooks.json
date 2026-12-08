@@ -1,0 +1,20 @@
+{
+  "description": "TokenSave hooks for the native binary. The plugin switches hooks/hooks.json to this file once tokensave-claude-code is distributed. No Stop hook: the session receipt needs the tokensave CLI's token accounting, which the native binary does not include.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Grep|Bash|Glob",
+        "hooks": [
+          { "type": "command", "command": "tokensave-claude-code", "args": ["hook-pre-tool-use"], "timeout": 30 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "tokensave-claude-code", "args": ["hook-prompt-submit"], "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
