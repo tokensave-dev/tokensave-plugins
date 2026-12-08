@@ -28,9 +28,13 @@ PLUGIN_DIR = REPO_ROOT / "claude-code"
 MANIFEST = PLUGIN_DIR / ".claude-plugin" / "plugin.json"
 MCP_CONFIG = PLUGIN_DIR / ".mcp.json"
 HOOKS_CONFIG = PLUGIN_DIR / "hooks" / "hooks.json"
+NATIVE_DIR = PLUGIN_DIR / "native"
+NATIVE_HOOKS_CONFIG = NATIVE_DIR / "hooks" / "hooks.json"
+NATIVE_CONSTANTS = NATIVE_DIR / "src" / "constants.rs"
 MARKETPLACE = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 
 TOKENSAVE_EXECUTABLE = "tokensave"
+NATIVE_EXECUTABLE = "tokensave-claude-code"
 
 # Mirrors `expected_hook_subcommand` / `expected_hook_matcher` in
 # tokensave-cli src/agents/integrations/claude.rs, which is what
@@ -39,6 +43,12 @@ EXPECTED_HOOKS = {
     "PreToolUse": ("hook-pre-tool-use", "Agent|Grep|Bash|Glob"),
     "UserPromptSubmit": ("hook-prompt-submit", None),
     "Stop": ("hook-stop", None),
+}
+
+# The hooks the native setup registers (tokensave-plugins#12): the CLI's
+# hooks without `Stop`, whose session receipt needs the CLI's accounting.
+EXPECTED_NATIVE_HOOKS = {
+    event: hook for event, hook in EXPECTED_HOOKS.items() if event != "Stop"
 }
 
 # Claude Code treats exit code 2 from a hook as "block".
@@ -114,6 +124,45 @@ class HooksConfigTests(unittest.TestCase):
         for event, _, entry in hook_commands(self.config):
             with self.subTest(event=event):
                 self.assertGreater(entry.get("timeout", 0), 0)
+
+
+class NativeHooksConfigTests(unittest.TestCase):
+    """The hook configuration the plugin switches to with the native binary."""
+
+    def setUp(self):
+        self.config = load_json(NATIVE_HOOKS_CONFIG)
+
+    def test_registers_the_cli_hooks_except_stop(self):
+        found = {}
+        for event, matcher, entry in hook_commands(self.config):
+            self.assertNotIn(event, found, f"duplicate {event} hook")
+            found[event] = (entry["args"][0], matcher)
+        self.assertEqual(found, EXPECTED_NATIVE_HOOKS)
+        self.assertNotIn("Stop", self.config["hooks"])
+
+    def test_hooks_run_only_the_native_binary(self):
+        for event, _, entry in hook_commands(self.config):
+            with self.subTest(event=event):
+                self.assertEqual(entry["type"], "command")
+                self.assertEqual(entry["command"], NATIVE_EXECUTABLE)
+                self.assertEqual(len(entry["args"]), 1)
+                self.assertGreater(entry.get("timeout", 0), 0)
+
+    def test_does_not_reference_the_tokensave_cli(self):
+        text = NATIVE_HOOKS_CONFIG.read_text(encoding="utf-8")
+        commands = re.findall(r'"command"\s*:\s*"([^"]*)"', text)
+        self.assertTrue(commands)
+        for command in commands:
+            self.assertNotEqual(command, TOKENSAVE_EXECUTABLE)
+        self.assertNotIn("hook-stop", text)
+
+    def test_every_hook_command_is_implemented_by_the_binary(self):
+        source = NATIVE_CONSTANTS.read_text(encoding="utf-8")
+        commands = set(re.findall(r'pub const CMD_HOOK_\w+: &str = "([^"]+)";', source))
+        self.assertNotIn("hook-stop", commands)
+        for event, _, entry in hook_commands(self.config):
+            with self.subTest(event=event):
+                self.assertIn(entry["args"][0], commands)
 
 
 @unittest.skipUnless(shutil.which("claude"), "claude CLI not on PATH")

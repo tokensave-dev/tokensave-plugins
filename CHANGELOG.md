@@ -30,6 +30,13 @@ No plugin has been released yet. The changes below are on `main`.
   `tokensave` CLI. The plugin still calls the CLI until the binary has a
   distribution channel.
   ([#11](https://github.com/tokensave-dev/tokensave-plugins/pull/11))
+- **Native hook configuration without a `Stop` hook.**
+  `claude-code/native/hooks/hooks.json` is the hook setup the plugin uses once
+  it switches to `tokensave-claude-code`. It registers `PreToolUse` and
+  `UserPromptSubmit` on the native binary and no `Stop` hook, so it starts no
+  `tokensave` process and prints no session receipt. The README lists the
+  missing receipt among the differences from the CLI setup.
+  ([#12](https://github.com/tokensave-dev/tokensave-plugins/issues/12))
 
 ### Changed
 
