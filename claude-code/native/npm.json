@@ -1,0 +1,11 @@
+{
+  "name": "@tokensave/claude-code-native",
+  "binary": "tokensave-claude-code",
+  "description": "Native TokenSave MCP server and hooks for the TokenSave Claude Code plugin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tokensave-dev/tokensave-plugins.git",
+    "directory": "claude-code/native"
+  }
+}

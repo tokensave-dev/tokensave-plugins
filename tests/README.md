@@ -2,7 +2,10 @@
 
 Tests use the Python standard library only (`unittest`), so they run on Linux, macOS and Windows without installing packages. Python is used only for tests; no plugin depends on it at runtime.
 
-The Claude Code native binary is the exception: its Rust tests live beside it in [`claude-code/native/tests/`](../claude-code/native/tests/) and run with `cargo test --locked` from `claude-code/native/`.
+There are two exceptions:
+
+- The Claude Code native binary: its Rust tests live beside it in [`claude-code/native/tests/`](../claude-code/native/tests/) and run with `cargo test --locked` from `claude-code/native/`.
+- [`shared/npm-binary`](../shared/npm-binary/) is JavaScript, because it runs inside the npm packages that distribute the native binaries. Its tests use Node.js's built-in test runner and need no packages: `node --test tests/shared/npm-binary.test.js`.
 
 Each plugin has its own folder, for example `tests/claude-code/`. Tests are grouped by how much of the real environment they use:
 

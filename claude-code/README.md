@@ -67,7 +67,15 @@ The plugin does not detect or remove an existing `tokensave install` setup by it
 
 ## Native binary (preview, not used by the plugin yet)
 
-[`native/`](native/) holds `tokensave-claude-code`, a binary that links [tokensave-mcp](https://crates.io/crates/tokensave-mcp) so the plugin can serve TokenSave without the `tokensave` CLI. The plugin's `.mcp.json` and `hooks/hooks.json` still call the CLI. They switch to this binary only once there is a way to distribute it, because the plugin never downloads executables. Nothing is published yet.
+[`native/`](native/) holds `tokensave-claude-code`, a binary that links [tokensave-mcp](https://crates.io/crates/tokensave-mcp) so the plugin can serve TokenSave without the `tokensave` CLI. The plugin's `.mcp.json` and `hooks/hooks.json` still call the CLI. Nothing is published yet.
+
+The binary will reach users as the npm package `@tokensave/claude-code-native` ([`shared/npm-binary`](../shared/npm-binary/README.md), [#20](https://github.com/tokensave-dev/tokensave-plugins/issues/20)). The plugin will list it in a `package.json` and lockfile, and Claude Code will install it with the plugin, so the user runs no `tokensave` command. The [`claude-code release`](../.github/workflows/claude-code-release.yml) workflow builds and publishes it. Once the package is published, the plugin switches over:
+
+1. Add `package.json` and `package-lock.json` to the plugin root. They depend on the exact `@tokensave/claude-code-native` version.
+2. Point `.mcp.json` and the hooks at `node` with `${CLAUDE_PLUGIN_ROOT}/node_modules/@tokensave/claude-code-native/launcher.js` as the first argument, and use [`native/hooks/hooks.json`](native/hooks/hooks.json).
+3. Require Node.js 18 or later, with npm on `PATH`, instead of the `tokensave` CLI.
+
+The [`npm.json`](native/npm.json) file beside `Cargo.toml` names the package. Its version is the one in `Cargo.toml`.
 
 | Command | Does |
 |---|---|
