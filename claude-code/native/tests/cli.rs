@@ -269,3 +269,21 @@ fn unknown_command_prints_usage_and_fails() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stderr.contains("Usage: tokensave-claude-code"));
 }
+
+/// The native setup registers no `Stop` hook (tokensave-plugins#12): the
+/// session receipt needs the CLI's token accounting, so the binary has no
+/// `hook-stop` command and never hands the event to the `tokensave` CLI.
+#[test]
+fn hook_stop_is_not_a_command() {
+    let cwd = tempfile::tempdir().expect("cwd");
+    let home = tempfile::tempdir().expect("home");
+    let output = run(
+        command(cwd.path(), home.path(), &["hook-stop"]),
+        r#"{"session_id":"native-test","hook_event_name":"Stop"}"#,
+    );
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(output.stderr.contains("Usage: tokensave-claude-code"));
+    assert!(!output.stderr.contains("hook-stop"));
+}
