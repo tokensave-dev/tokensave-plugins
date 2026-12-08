@@ -43,6 +43,18 @@ function writeFakeBinaries(dir, binary) {
   }
 }
 
+// Not fs.cpSync: on Windows, Node.js 22 aborts the whole process when it
+// copies a path with non-ASCII characters (seen on 22.23.5).
+function copyDir(source, target) {
+  fs.mkdirSync(target, { recursive: true });
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    const from = path.join(source, entry.name);
+    const to = path.join(target, entry.name);
+    if (entry.isDirectory()) copyDir(from, to);
+    else fs.copyFileSync(from, to);
+  }
+}
+
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
@@ -235,10 +247,10 @@ describe('launcher end to end', () => {
     const modules = path.join(root, 'plugin dir', 'node_modules');
     const mainDir = path.join(modules, ...CONFIG.name.split('/'));
     fs.mkdirSync(path.dirname(mainDir), { recursive: true });
-    fs.cpSync(path.join(out, MAIN_PACKAGE_DIR), mainDir, { recursive: true });
+    copyDir(path.join(out, MAIN_PACKAGE_DIR), mainDir);
     // Only the current platform's package is installed, as npm would do.
     const platformDir = path.join(modules, ...platformPackageName(CONFIG.name, platform.key).split('/'));
-    fs.cpSync(path.join(out, platform.key), platformDir, { recursive: true });
+    copyDir(path.join(out, platform.key), platformDir);
     if (process.platform !== 'win32') {
       // Simulate npm dropping the executable bit.
       fs.chmodSync(path.join(platformDir, 'bin', CONFIG.binary), 0o644);
