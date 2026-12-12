@@ -60,6 +60,9 @@ Validate:
 - Plugin updates and uninstallation.
 - Linux, macOS and Windows compatibility.
 
+Run `cargo audit --deny unsound --deny yanked` from `claude-code/native`
+when changing native dependencies. The Linux native CI job enforces this policy.
+
 ## Release Requirements
 
 Maintain independent semantic versioning.
