@@ -56,3 +56,11 @@ No plugin has been released yet. The changes below are on `main`.
   ([#7](https://github.com/tokensave-dev/tokensave-plugins/pull/7))
 - Links point to the canonical CLI repository, `tokensave-dev/tokensave-cli`.
   ([#6](https://github.com/tokensave-dev/tokensave-plugins/pull/6))
+
+### Security
+
+- Update the native Claude Code binary to `serde_json` 1.0.157 for
+  RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Replace the yanked
+  Serde 1.0.229 packages with 1.0.228. CI now audits the native lockfile for
+  vulnerabilities, unsound dependencies and yanked versions.
+  ([tokensave-cli#1410](https://github.com/tokensave-dev/tokensave-cli/issues/1410))
