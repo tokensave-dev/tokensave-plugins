@@ -63,6 +63,8 @@ No plugin has been released yet. The changes below are on `main`.
 
 ### Changed
 
+- The native Claude Code binary uses TokenSave MCP 0.2.7 and Core 0.1.9.
+
 - The README describes the split between `tokensave-core` (engine) and
   `tokensave-cli` (command and MCP server), and lists release tags for every
   planned plugin.
