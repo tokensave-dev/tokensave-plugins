@@ -185,6 +185,18 @@ fn serve_without_an_index_answers_with_no_default_project() {
 }
 
 #[test]
+fn serve_honors_the_tokensave_server_opt_out() {
+    let cwd = tempfile::tempdir().expect("cwd");
+    let home = tempfile::tempdir().expect("home");
+    let mut process = command(cwd.path(), home.path(), &["serve"]);
+    process.env("TOKENSAVE_DISABLE_SERVER", "true");
+    let output = run(process, "");
+
+    assert!(output.status.success(), "serve failed: {}", output.stderr);
+    assert!(output.stdout.is_empty(), "stdout: {}", output.stdout);
+}
+
+#[test]
 fn serve_opens_the_index_of_the_project_that_owns_the_working_directory() {
     let project = indexed_project();
     let subdir = project.path().join("src");

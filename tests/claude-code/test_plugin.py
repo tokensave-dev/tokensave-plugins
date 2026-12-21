@@ -29,6 +29,7 @@ MANIFEST = PLUGIN_DIR / ".claude-plugin" / "plugin.json"
 MCP_CONFIG = PLUGIN_DIR / ".mcp.json"
 HOOKS_CONFIG = PLUGIN_DIR / "hooks" / "hooks.json"
 NATIVE_DIR = PLUGIN_DIR / "native"
+NATIVE_MANIFEST = NATIVE_DIR / ".claude-plugin" / "plugin.json"
 NATIVE_HOOKS_CONFIG = NATIVE_DIR / "hooks" / "hooks.json"
 NATIVE_CONSTANTS = NATIVE_DIR / "src" / "constants.rs"
 MARKETPLACE = REPO_ROOT / ".claude-plugin" / "marketplace.json"
@@ -127,7 +128,7 @@ class HooksConfigTests(unittest.TestCase):
 
 
 class NativeHooksConfigTests(unittest.TestCase):
-    """The hook configuration the plugin switches to with the native binary."""
+    """The native preview runs the packaged hooks without the CLI."""
 
     def setUp(self):
         self.config = load_json(NATIVE_HOOKS_CONFIG)
@@ -165,6 +166,18 @@ class NativeHooksConfigTests(unittest.TestCase):
                 self.assertIn(entry["args"][0], commands)
 
 
+class NativePluginTests(unittest.TestCase):
+    def test_marketplace_registers_separate_native_preview(self):
+        manifest = load_json(NATIVE_MANIFEST)
+        entries = load_json(MARKETPLACE)["plugins"]
+        entry, = (entry for entry in entries if entry["name"] == manifest["name"])
+        self.assertEqual((REPO_ROOT / entry["source"]).resolve(), NATIVE_DIR)
+        self.assertNotIn("version", entry)
+        servers = load_json(NATIVE_DIR / ".mcp.json")["mcpServers"]
+        self.assertEqual(servers, {"tokensave": {"command": NATIVE_EXECUTABLE, "args": ["serve"]}})
+        self.assertTrue((NATIVE_DIR / "skills/code-exploration/SKILL.md").is_file())
+
+
 @unittest.skipUnless(shutil.which("claude"), "claude CLI not on PATH")
 class ClaudeValidateTests(unittest.TestCase):
     def run_validate(self, target):
@@ -179,6 +192,32 @@ class ClaudeValidateTests(unittest.TestCase):
     def test_plugin_passes_strict_validation(self):
         result = self.run_validate(PLUGIN_DIR)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_native_preview_passes_strict_validation(self):
+        result = self.run_validate(NATIVE_DIR)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_native_preview_installs_once_and_uninstalls(self):
+        with tempfile.TemporaryDirectory(prefix="tokensave claude ") as config:
+            env = {**os.environ, "CLAUDE_CONFIG_DIR": config,
+                   "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+            plugin_id = "tokensave-native@tokensave"
+
+            def run(*args):
+                result = subprocess.run(["claude", "plugin", *args], env=env, cwd=config,
+                                        capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                return result.stdout
+
+            run("marketplace", "add", str(REPO_ROOT))
+            for _ in range(2):
+                run("install", plugin_id)
+                entries = json.loads(run("list", "--json"))
+                entry, = (entry for entry in entries if entry["id"] == plugin_id)
+                self.assertEqual(entry["mcpServers"]["tokensave"]["command"], NATIVE_EXECUTABLE)
+            run("uninstall", plugin_id)
+            entries = json.loads(run("list", "--json"))
+            self.assertNotIn(plugin_id, {entry["id"] for entry in entries})
 
     def test_marketplace_passes_strict_validation(self):
         result = self.run_validate(REPO_ROOT)

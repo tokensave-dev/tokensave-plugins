@@ -1,0 +1,8 @@
+{
+  "name": "tokensave-native",
+  "version": "0.1.0",
+  "description": "Explore indexed repositories using the native TokenSave server and hooks.",
+  "author": { "name": "TokenSave" },
+  "repository": "https://github.com/tokensave-dev/tokensave-plugins",
+  "license": "MIT"
+}

@@ -10,6 +10,11 @@
       "name": "tokensave",
       "source": "./claude-code",
       "description": "Code-graph search for Claude Code through the TokenSave MCP server and hooks."
+    },
+    {
+      "name": "tokensave-native",
+      "source": "./claude-code/native",
+      "description": "Preview the native TokenSave MCP server and hooks without the TokenSave CLI."
     }
   ]
 }
