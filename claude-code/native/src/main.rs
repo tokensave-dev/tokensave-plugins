@@ -6,14 +6,27 @@
 //! access (no telemetry, release checks or online vulnerability lookups).
 
 mod constants;
-mod serve;
 
-use std::io::Write;
+use std::{io::Write, path::PathBuf};
+
+use tokensave_mcp::serve::{self, ServeHost, ServeOptions};
 
 use constants::{
     CMD_HOOK_PRE_TOOL_USE, CMD_HOOK_PROMPT_SUBMIT, CMD_SERVE, EXIT_FAILURE, EXIT_USAGE, FLAG_HELP,
     FLAG_VERSION, LOG_PREFIX, USAGE,
 };
+
+struct ClaudeHost;
+
+impl ServeHost for ClaudeHost {
+    fn lifecycle_roots(&self) -> Vec<PathBuf> {
+        std::env::current_dir()
+            .ok()
+            .filter(|cwd| tokensave_core::config::is_inside_git_repo(cwd))
+            .into_iter()
+            .collect()
+    }
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -48,7 +61,7 @@ fn main() {
 }
 
 async fn serve_command() -> i32 {
-    match serve::run().await {
+    match serve::run(ServeOptions::default(), &ClaudeHost).await {
         Ok(()) => 0,
         Err(error) => {
             eprintln!("{LOG_PREFIX} serve failed: {error}");

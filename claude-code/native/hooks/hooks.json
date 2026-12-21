@@ -1,5 +1,5 @@
 {
-  "description": "TokenSave hooks for the native binary. The plugin switches hooks/hooks.json to this file once tokensave-claude-code is distributed. No Stop hook: the session receipt needs the tokensave CLI's token accounting, which the native binary does not include.",
+  "description": "Search guidance and prompt bookkeeping for the native TokenSave server.",
   "hooks": {
     "PreToolUse": [
       {

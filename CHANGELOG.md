@@ -14,6 +14,12 @@ No plugin has been released yet. The changes below are on `main`.
 
 ### Added
 
+- **Claude Code native preview.** Install `tokensave-native@tokensave` to use
+  the native MCP server, hooks, and code exploration skill. The separately
+  installed Rust binary uses the shared MCP startup code for worktrees,
+  watcher settings, and explicit repository lifecycle tools. See the
+  [native preview setup](claude-code/native/README.md).
+
 - **OpenCode search guardrail plugin (preview, `opencode` 0.1.0).**
   `opencode/tokensave-guardrail.ts` blocks native `grep`, `glob`, `bash`
   (OpenCode 1) and `shell` (OpenCode 2) calls that look like code-symbol

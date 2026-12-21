@@ -6,7 +6,7 @@ rust-version = "1.95.0"
 description = "Native TokenSave binary for the Claude Code plugin: MCP server and hooks linked from tokensave-mcp"
 license = "MIT"
 repository = "https://github.com/tokensave-dev/tokensave-plugins"
-# Not distributed yet: the plugin still calls the tokensave CLI. See README.
+# Published as platform binaries through the npm release workflow.
 publish = false
 
 [[bin]]

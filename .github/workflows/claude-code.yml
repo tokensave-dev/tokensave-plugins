@@ -21,7 +21,7 @@ permissions:
 env:
   # Versions the plugin is verified against. Bump deliberately.
   TOKENSAVE_VERSION: "7.19.1"
-  CLAUDE_CODE_VERSION: "2.1.337"
+  CLAUDE_CODE_VERSION: "2.1.354"
 
 jobs:
   static:
@@ -75,8 +75,7 @@ jobs:
         run: npm install --global "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
       - name: Validate plugin and marketplace (strict)
         run: |
-          claude plugin validate --strict ./claude-code
-          claude plugin validate --strict .
+          python3 -m unittest discover -s tests/claude-code -p test_plugin.py -k ClaudeValidateTests -v
 
   smoke:
     name: hook smoke (${{ matrix.asset }})
