@@ -11,6 +11,6 @@ publish = false
 [dependencies]
 # Keep the Core pin aligned with tokensave-mcp and enable the parsers needed
 # to refresh indexes built by the full CLI.
-tokensave-core = "=0.1.9"
-tokensave-mcp = "=0.2.7"
+tokensave-core = "=0.1.11"
+tokensave-mcp = "=0.2.10"
 tokio = { version = "1", features = ["rt-multi-thread"] }
